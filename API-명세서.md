@@ -178,7 +178,7 @@ POST /api/spring/v2/cafeteria
 | **필드**   | **타입**  | **설명** | **필수 여부** |
 |-----------|----------|---------|------------|
 | `userRequest.user.id`  | String   | 사용자 ID | O |
-| `userRequest.action.clientExtra.sys_campus_id` | Integer | 캠퍼스 ID (-1일 경우 캠퍼스 조회, 그 외의 경우 식당 조회) | X |
+| `action.clientExtra.sys_campus_id` | Integer | 캠퍼스 ID (-1일 경우 캠퍼스 조회, 그 외의 경우 식당 조회) | X |
 
 > Response 1: 학과 등록이 되어 있지 않거나 더보기 버튼을 눌렀을 경우 캠퍼스 조회
 
@@ -427,9 +427,126 @@ POST /api/spring/academic-calendar
 POST /api/node/clicker/get/campus
 ```
 
+> Response
+
+| **필드**           | **타입**  | **설명** |
+|------------------|--------|-------------------------------------|
+| `version`        | String | API 버전 (`"2.0"`) |
+| `template`       | Object | 응답 템플릿 객체 |
+| ├ `outputs`      | Array  | 출력 목록 |
+| │ ├ `listCard`   | Object | 리스트 카드 형식의 응답 |
+| │ │ ├ `header`   | Object | 리스트 카드 헤더 |
+| │ │ │ ├ `title`  | String | 리스트 제목 (`"캠퍼스 선택"`) |
+| │ │ ├ `items`    | Array  | 선택 가능한 항목 목록 |
+| │ │ │ ├ `title`  | String | 항목 제목 (예: `"가좌캠퍼스"`, `"칠암캠퍼스"`) |
+| │ │ │ ├ `imageUrl` | String | 항목 이미지 URL |
+| │ │ │ ├ `blockId` | String | 선택 시 이동할 블록 ID (`"열람실 조회 블록 ID"`) |
+| │ │ │ ├ `extra`  | Object | 추가 데이터 |
+| │ │ │ │ ├ `campusId` | Number | 캠퍼스 ID (`1`: 가좌캠퍼스, `2`: 칠암캠퍼스) |
+| │ │ │ ├ `action` | String | 액션 타입 (`"block"`, 블록 이동) |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "listCard": {
+          "header": {
+            "title": "캠퍼스 선택"
+          },
+          "items": [
+            {
+              "title": "가좌캠퍼스",
+              "imageUrl": "https://example.com/image1.jpg",
+              "blockId": "665dc46a27a8f26cde73d835",
+              "extra": {
+                "campusId": 1
+              },
+              "action": "block"
+            },
+            {
+              "title": "칠암(구.과기대)캠퍼스",
+              "imageUrl": "https://example.com/image2.jpg",
+              "blockId": "665dc46a27a8f26cde73d835",
+              "extra": {
+                "campusId": 2
+              },
+              "action": "block"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+```
+
 ## 열람실 조회
+
 ```
 POST /api/node/clicker/get/reading-room
+```
+
+> Request
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `action.clientExtra.campusId` | String | 캠퍼스 ID | X |
+
+> Response
+
+| **필드**           | **타입**  | **설명** |
+|------------------|--------|-------------------------------------|
+| `version`        | String | API 버전 (`"2.0"`) |
+| `template`       | Object | 응답 템플릿 객체 |
+| ├ `outputs`      | Array  | 출력 목록 |
+| │ ├ `listCard`   | Object | 리스트 카드 형식의 응답 |
+| │ │ ├ `header`   | Object | 리스트 카드 헤더 |
+| │ │ │ ├ `title`  | String | 리스트 제목 (`"열람실 선택"`) |
+| │ │ ├ `items`    | Array  | 선택 가능한 항목 목록 |
+| │ │ │ ├ `title`  | String | 항목 제목 (예: `"[중앙도서관] 새 둥지 1열람실(2층)"`) |
+| │ │ │ ├ `description` | String | 항목 설명 (예: `"총 좌석 수: 123석"`) |
+| │ │ │ ├ `blockId` | String | 선택 시 이동할 블록 ID (`"열람실 좌석 상세 조회 블록 ID"`) |
+| │ │ │ ├ `extra`  | Object | 추가 데이터 |
+| │ │ │ │ ├ `readingRoomId` | Number | 열람실 ID (`1`: 새 둥지 1열람실, `2`: 새 둥지 2열람실) |
+| │ │ │ ├ `action` | String | 액션 타입 (`"block"`, 블록 이동) |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "listCard": {
+          "header": {
+            "title": "열람실 선택"
+          },
+          "items": [
+            {
+              "title": "[중앙도서관] 새 둥지 1열람실(2층)",
+              "description": "총 좌석 수: 123석",
+              "blockId": "665db50ec1cc536ebe70d1bf",
+              "extra": {
+                "readingRoomId": 1
+              },
+              "action": "block"
+            },
+            {
+              "title": "[중앙도서관] 새 둥지 2열람실(3층)",
+              "description": "총 좌석 수: 130석",
+              "blockId": "665db50ec1cc536ebe70d1bf",
+              "extra": {
+                "readingRoomId": 2
+              },
+              "action": "block"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
 ```
 
 # 열람실 좌석 상세 조회
