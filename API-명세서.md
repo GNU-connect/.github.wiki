@@ -178,9 +178,9 @@ POST /api/spring/v2/cafeteria
 | **필드**   | **타입**  | **설명** | **필수 여부** |
 |-----------|----------|---------|------------|
 | `userRequest.user.id`  | String   | 사용자 ID | O |
-| `userRequest.action.clientExtra.sys_campus_id` | Integer | 캠퍼스 ID | X |
+| `userRequest.action.clientExtra.sys_campus_id` | Integer | 캠퍼스 ID (-1일 경우 캠퍼스 조회, 그 외의 경우 식당 조회) | X |
 
-> Response 1: 학과 등록이 되어 있지 않거나 더보기 버튼을 눌렀을 경우
+> Response 1: 학과 등록이 되어 있지 않거나 더보기 버튼을 눌렀을 경우 캠퍼스 조회
 
 | **필드**          | **타입**  | **설명** |
 |------------------|----------|---------|
@@ -193,7 +193,7 @@ POST /api/spring/v2/cafeteria
 | │ │ ├ `items`   | Array    | 캠퍼스 목록 배열 |
 | │ │ │ ├ `title` | String   | 캠퍼스 이름 |
 | │ │ │ ├ `imageUrl` | String | 캠퍼스 이미지 URL |
-| │ │ │ ├ `blockId` | String | 이동할 블록 ID (`"식단 조회 블록 ID"`) |
+| │ │ │ ├ `blockId` | String | 이동할 블록 ID (`"캠퍼스 및 식당 조회"`) |
 | │ │ │ ├ `extra`  | Object   | 추가 데이터 (캠퍼스 ID 포함) |
 | │ │ │ │ ├ `sys_campus_id` | Integer | 캠퍼스 고유 ID |
 | │ │ │ ├ `action` | String  | 버튼 액션 타입 (`"block"`, 블록 이동) |
@@ -227,6 +227,73 @@ POST /api/spring/v2/cafeteria
         }
       }
     ]
+  }
+}
+```
+
+> Response 2: 학과 등록이 되어 있거나 Response 1에서 버튼을 눌렀을 경우 식당 조회
+
+| 필드          | 타입    | 설명 |
+|--------------|--------|-------------------------------------|
+| `version`    | String | API 버전 ("2.0") |
+| `template`   | Object | 응답 템플릿 객체 |
+| ├ `outputs`  | Array  | 출력 목록 |
+| │ ├ `listCard` | Object | 리스트 카드 형식의 응답 |
+| │ │ ├ `header` | Object | 리스트 카드 헤더 정보 |
+| │ │ │ ├ `title` | String | 리스트 제목 (`어떤 교내 식당 정보가 알고 싶어?`) |
+| │ │ ├ `items` | Array  | 학과에 맞는 추천 식당 목록 |
+| │ │ │ ├ `title` | String | 식당 이름 |
+| │ │ │ ├ `description` | String | 운영시간 및 대표 메뉴 정보 |
+| │ │ │ ├ `imageUrl` | String | 식당 이미지 URL |
+| │ │ │ ├ `blockId` | String | 상세 정보를 조회할 블록 ID |
+| │ │ │ ├ `extra` | Object | 추가 정보 (캠퍼스 ID, 학과 ID) |
+| │ │ │ ├ `action` | String | `"block"` (블록 이동) |
+| │ │ ├ `buttons` | Array  | 추가 버튼 목록 |
+| │ │ │ ├ `label` | String | 버튼 텍스트 ("다른 캠퍼스 보기") |
+| │ │ │ ├ `action` | String | `"block"` (블록 이동) |
+| │ │ │ ├ `blockId` | String | 이동할 블록 ID (`"캠퍼스 및 식당 조회"`) |
+
+```json
+{
+  "response": {
+    "version": "2.0",
+    "template": {
+      "outputs": [
+        {
+          "listCard": {
+            "header": {
+              "title": "어떤 교내 식당 정보가 알고 싶어?"
+            },
+            "items": [
+              {
+                "description": "가좌캠퍼스",
+                "messageText": "가좌캠퍼스 교육문화식당",
+                "title": "교육문화식당",
+                "imageUrl": "https://www.gnu.ac.kr/upload//campus/img_815ce126-4421-4e10-b82c-c9c83fa84ade1667881780423.jpg",
+                "action": "message"
+              },
+              {
+                "description": "가좌캠퍼스",
+                "messageText": "가좌캠퍼스 교직원식당",
+                "title": "교직원식당",
+                "imageUrl": "https://www.gnu.ac.kr/upload//campus/img_815ce126-4421-4e10-b82c-c9c83fa84ade1667881780423.jpg",
+                "action": "message"
+              }
+            ],
+            "buttons": [
+              {
+                "label": "더보기",
+                "action": "block",
+                "blockId": "66067167cdd882158c759fc2",
+                "extra": {
+                  "sys_campus_id": -1
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
   }
 }
 ```
