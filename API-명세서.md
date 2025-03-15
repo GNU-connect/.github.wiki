@@ -169,9 +169,66 @@ POST /api/spring/v2/department-notice
 ```
 
 # 학식
-## 캠퍼스 식당 조회
+## 캠퍼스 및 식당 조회
 ```
 POST /api/spring/v2/cafeteria
+```
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `userRequest.user.id`  | String   | 사용자 ID | O |
+| `userRequest.action.clientExtra.sys_campus_id` | Integer | 캠퍼스 ID | X |
+
+> Response 1: 학과 등록이 되어 있지 않거나 더보기 버튼을 눌렀을 경우
+
+| **필드**          | **타입**  | **설명** |
+|------------------|----------|---------|
+| `version`       | String   | API 버전 (`"2.0"`) |
+| `template`      | Object   | 응답 템플릿 객체 |
+| ├ `outputs`     | Array    | 출력 목록 (1개 이상의 응답 포함) |
+| │ ├ `listCard`  | Object   | 리스트 카드 UI 정보 |
+| │ │ ├ `header`  | Object   | 리스트 카드 제목 정보 |
+| │ │ │ ├ `title` | String   | 리스트 카드 제목 (예: `"어떤 캠퍼스 식당 정보가 궁금해 ?"`) |
+| │ │ ├ `items`   | Array    | 캠퍼스 목록 배열 |
+| │ │ │ ├ `title` | String   | 캠퍼스 이름 |
+| │ │ │ ├ `imageUrl` | String | 캠퍼스 이미지 URL |
+| │ │ │ ├ `blockId` | String | 이동할 블록 ID (`"식단 조회 블록 ID"`) |
+| │ │ │ ├ `extra`  | Object   | 추가 데이터 (캠퍼스 ID 포함) |
+| │ │ │ │ ├ `sys_campus_id` | Integer | 캠퍼스 고유 ID |
+| │ │ │ ├ `action` | String  | 버튼 액션 타입 (`"block"`, 블록 이동) |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "listCard": {
+          "header": {
+            "title": "어떤 캠퍼스 식당 정보가 궁금해 ?"
+          },
+          "items": [
+            {
+              "title": "가좌캠퍼스",
+              "imageUrl": "https://example.com/image1.jpg",
+              "blockId": "66067167cdd882158c759fc2",
+              "extra": { "sys_campus_id": 1 },
+              "action": "block"
+            },
+            {
+              "title": "칠암(구.과기대)캠퍼스",
+              "imageUrl": "https://example.com/image2.jpg",
+              "blockId": "66067167cdd882158c759fc2",
+              "extra": { "sys_campus_id": 2 },
+              "action": "block"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
 ```
 
 ## 식단 조회
