@@ -24,7 +24,7 @@ POST /api/spring/v2/main-notice
 | │ │ │ │ ├ `action` | String | `"webLink"` (웹 링크) |
 | │ │ │ │ ├ `webLinkUrl` | String | 공지사항 게시판 URL |
 
-```
+```json
 {
   "version": "2.0",
   "template": {
@@ -58,9 +58,115 @@ POST /api/spring/v2/main-notice
 ```
 POST /api/spring/v2/department-notice
 ```
-> Request
 
-> Response
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `userRequest.user.id`  | String   | 사용자 ID | O |
+
+> Response 1: 학과 등록이 되어 있지 않은 경우
+
+| **필드**         | **타입**  | **설명** |
+|-----------------|----------|---------|
+| `response`      | Object   | 응답 객체 |
+| ├ `version`     | String   | API 버전 (`"2.0"`) |
+| ├ `template`    | Object   | 응답 템플릿 객체 |
+| │ ├ `outputs`   | Array    | 출력 목록 (1개 이상의 응답 포함) |
+| │ │ ├ `textCard` | Object  | 텍스트 카드 응답 |
+| │ │ │ ├ `title`  | String  | 안내 메시지 |
+| │ │ │ ├ `buttons` | Array  | 버튼 목록 |
+| │ │ │ │ ├ `label` | String  | 버튼 텍스트 (예: `"학과 등록"`) |
+| │ │ │ │ ├ `action` | String | `"block"` (블록 이동) |
+| │ │ │ │ ├ `blockId` | String | 이동할 블록 ID |
+
+```json
+{
+  "response": {
+    "version": "2.0",
+    "template": {
+      "outputs": [
+        {
+          "textCard": {
+            "title": "학과 등록이 필요한 서비스야! 학과 등록을 진행해줘.",
+            "buttons": [
+              {
+                "label": "학과 등록",
+                "action": "block",
+                "blockId": "66cf0c8ae5715f75b254dfea"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+> Response2: 학과 등록이 되어 있는 경우
+
+
+| **필드**           | **타입**  | **설명** |
+|-----------------|----------|---------|
+| `response`      | Object   | 응답 객체 |
+| ├ `version`     | String   | API 버전 (`"2.0"`) |
+| ├ `template`    | Object   | 응답 템플릿 객체 |
+| │ ├ `outputs`   | Array    | 출력 목록 (1개 이상의 응답 포함) |
+| │ │ ├ `carousel` | Object  | 리스트 카드(`listCard`)를 포함하는 캐러셀 |
+| │ │ │ ├ `type` | String | `"listCard"` (캐러셀 타입) |
+| │ │ │ ├ `items` | Array | 리스트 카드 아이템 배열 |
+| │ │ │ │ ├ `header` | Object | 리스트 카드 제목 정보 |
+| │ │ │ │ │ ├ `title` | String | 리스트 카드 제목 (예: `"공지사항"`) |
+| │ │ │ │ ├ `items` | Array | 공지사항 목록 배열 |
+| │ │ │ │ │ ├ `title` | String | 공지 제목 |
+| │ │ │ │ │ ├ `description` | String | 공지 날짜 |
+| │ │ │ │ │ ├ `link` | Object | 공지 상세 링크 정보 |
+| │ │ │ │ │ │ ├ `web` | String | 공지 상세 웹 링크 (예: `"https://example.com"`) |
+| │ │ │ │ ├ `buttons` | Array | 리스트 카드 하단 버튼 배열 |
+| │ │ │ │ │ ├ `label` | String | 버튼 텍스트 (예: `"더보기"`) |
+| │ │ │ │ │ ├ `action` | String | 버튼 액션 타입 (`"webLink"`) |
+| │ │ │ │ │ ├ `webLinkUrl` | String | 더보기 버튼 클릭 시 이동할 URL (예: `"https://example.com"`) |
+
+```json
+{
+  "response": {
+    "version": "2.0",
+    "template": {
+      "outputs": [
+        {
+          "carousel": {
+            "type": "listCard",
+            "items": [
+              {
+                "header": {
+                  "title": "공지사항"
+                },
+                "items": [
+                  {
+                    "title": "[빅데이터 혁신융합대학 사업단] 2025학년도 1학기 빅데이터분야 마이크로디그리 학생 모집 홍보 협조 요청",
+                    "description": "2025-03-14",
+                    "link": {
+                      "web": "https://example.com"
+                    }
+                  }
+                ],
+                "buttons": [
+                  {
+                    "label": "더보기",
+                    "action": "webLink",
+                    "webLinkUrl": "https://example.com"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
+```
 
 # 학식
 ## 캠퍼스 식당 조회
