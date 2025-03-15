@@ -305,13 +305,13 @@ POST /api/spring/v2/dish
 
 > Request Body
 
-| **필드**   | **타입**  | **설명** | **필수 여부** |
-|-----------|----------|---------|------------|
-| `userRequest.user.id`  | String   | 사용자 ID | O |
-| `userRequest.action.detailParams.sys_cafeteria_name` | String | | O |
-| `userRequest.action.detailParams.sys_date` | String | 조회할 날짜 (`오늘`, `내일`) | X (기본값: `오늘`) |
-| `userRequest.action.detailParams.sys_campus_name` | String | 캠퍼스 이름 | X (기본값: `사용자 소속 캠퍼스` or `가좌캠퍼스`) |
-| `userRequest.action.detailParams.sys_time_period` | String | 식사 시간 (`아침`, `점심`, `저녁`) | X (기본값: `현재 시간에서 가까운 시간대`) |
+| **필드** | **타입** | **설명** | **필수 여부** |
+|----------|---------|---------------------------------|--------------|
+| `userRequest.user.id` | `String` | 사용자 ID | O |
+| `userRequest.action.detailParams.sys_cafeteria_name` | `String` | 식당 이름 | O |
+| `userRequest.action.detailParams.sys_date` | `String` | 조회할 날짜 (`오늘`, `내일`) (기본값: `오늘`) | X |
+| `userRequest.action.detailParams.sys_campus_name` | `String` | 캠퍼스 이름 (기본값: `사용자 소속 캠퍼스` or `가좌캠퍼스`) | X |
+| `userRequest.action.detailParams.sys_time_period` | `String` | 식사 시간 (`아침`, `점심`, `저녁`) (기본값: `현재 시간에서 가까운 시간대`) | X |
 
 > Response
 
@@ -375,6 +375,50 @@ POST /api/spring/v2/dish
 ## 월별 학사일정 조회
 ```
 POST /api/spring/academic-calendar
+```
+
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `userRequest.action.detailParams.sys_number` | String | 조회할 월 (기본값: 현재 월) | X |
+
+> Response
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "textCard": {
+          "title": "2025년 4월 학사일정",
+          "description": "[01/08 ~ 04/23]\n🗓️1학기 휴학신청(수업일수 1/2선)"
+          "buttons": [
+            {
+              "label": "더보기",
+              "highlight": false,
+              "action": "webLink",
+              "webLinkUrl": "https://example.com/"
+            }
+          ]
+        }
+      }
+    ],
+    "quickReplies": [
+      {
+        "label": "5월",
+        "action": "message",
+        "messageText": "5월 학사일정"
+      },
+      {
+        "label": "6월",
+        "action": "message",
+        "messageText": "6월 학사일정"
+      }
+    ]
+  }
+}
 ```
 
 # 열람실
