@@ -768,7 +768,7 @@ POST /api/node/user/get/department
 | │ │ │ ├ `title` | String | 리스트 제목 (`"학과 선택"`) |
 | │ │ ├ `items` | Array  | 학과 목록 |
 | │ │ │ ├ `title` | String | 학과 이름 (`"AI정보공학과"`, `"메카트로닉스공학부"`) |
-| │ │ │ ├ `blockId` | String | 연결된 블록 ID (`"유저 학과 등록 및 수정 블록 ID"`) |
+| │ │ │ ├ `blockId` | String | 연결된 블록 ID (`"유저 캠퍼스 및 학과 업데이트 블록 ID"`) |
 | │ │ │ ├ `extra` | Object | 추가 정보 객체 |
 | │ │ │ │ ├ `campusId` | Integer | 캠퍼스 ID (`1`) |
 | │ │ │ │ ├ `departmentId` | Integer | 학과 ID (`59`, `50`) |
@@ -831,7 +831,7 @@ POST /api/node/user/get/department
 }
 ```
 
-## 학과 등록 및 수정
+## 캠퍼스 및 학과 업데이트
 ```
 POST /api/node/user/update/department
 ```
@@ -841,6 +841,25 @@ POST /api/node/user/update/department
 | **필드**   | **타입**  | **설명** | **필수 여부** |
 |-----------|----------|---------|------------|
 | `userRequest.user.id`  | String   | 사용자 ID | O |
+| `action.clientExtra.campusId` | String | 캠퍼스 ID | O |
+| `action.clientExtra.departmentId` | String | 학과 ID | O |
+
+> Response
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "simpleText": {
+          "text": "학과 정보를 등록했어!"
+        }
+      }
+    ]
+  }
+}
+```
 
 ## 프로필 조회
 ```
