@@ -269,14 +269,14 @@ POST /api/spring/v2/cafeteria
                 "description": "가좌캠퍼스",
                 "messageText": "가좌캠퍼스 교육문화식당",
                 "title": "교육문화식당",
-                "imageUrl": "https://www.gnu.ac.kr/upload//campus/img_815ce126-4421-4e10-b82c-c9c83fa84ade1667881780423.jpg",
+                "imageUrl": "https://example.com/image1.jpg",
                 "action": "message"
               },
               {
                 "description": "가좌캠퍼스",
                 "messageText": "가좌캠퍼스 교직원식당",
                 "title": "교직원식당",
-                "imageUrl": "https://www.gnu.ac.kr/upload//campus/img_815ce126-4421-4e10-b82c-c9c83fa84ade1667881780423.jpg",
+                "imageUrl": "https://example.com/image2.jpg",
                 "action": "message"
               }
             ],
@@ -301,6 +301,74 @@ POST /api/spring/v2/cafeteria
 ## 식단 조회
 ```
 POST /api/spring/v2/dish
+```
+
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `userRequest.user.id`  | String   | 사용자 ID | O |
+| `userRequest.action.detailParams.sys_cafeteria_name` | String | | O |
+| `userRequest.action.detailParams.sys_date` | String | 조회할 날짜 (`오늘`, `내일`) | X (기본값: `오늘`) |
+| `userRequest.action.detailParams.sys_campus_name` | String | 캠퍼스 이름 | X (기본값: `사용자 소속 캠퍼스` or `가좌캠퍼스`) |
+| `userRequest.action.detailParams.sys_time_period` | String | 식사 시간 (`아침`, `점심`, `저녁`) | X (기본값: `현재 시간에서 가까운 시간대`) |
+
+> Response
+
+| 필드              | 타입    | 설명 |
+|------------------|--------|-------------------------------------|
+| `version`        | String | API 버전 ("2.0") |
+| `template`       | Object | 응답 템플릿 객체 |
+| ├ `outputs`      | Array  | 출력 목록 |
+| │ ├ `basicCard`  | Object | 기본 카드 형식의 응답 |
+| │ │ ├ `title`    | String | 카드 제목 (예: `"🍱 아람관(가좌) 메뉴"`) |
+| │ │ ├ `description` | String | 메뉴 설명 |
+| │ │ ├ `thumbnail` | Object | 이미지 정보 |
+| │ │ │ ├ `imageUrl` | String | 식당 이미지 URL |
+| │ │ ├ `buttons`  | Array  | 버튼 목록 |
+| │ │ │ ├ `label` | String | 버튼 텍스트 (예: `"공유하기"`) |
+| │ │ │ ├ `highlight` | Boolean | 버튼 강조 여부 (`false`) |
+| │ │ │ ├ `action` | String | 버튼 동작 (`"share"`) |
+| ├ `quickReplies` | Array  | 빠른 응답 버튼 목록 |
+| │ ├ `label`      | String | 버튼 텍스트 (예: `"아침"`, `"점심"`) |
+| │ ├ `action`     | String | 버튼 동작 (`"message"`) |
+| │ ├ `messageText` | String | 버튼 클릭 시 전송할 메시지 |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "basicCard": {
+          "title": "🍱 아람관(가좌) 메뉴",
+          "description": "2025-03-15(토) 저녁\n\n[A코스/한식]\n나물비빔밥*고추장\n계란파국\n궁중떡볶이\n고로케*케찹\n배추김치\n요구르트",
+          "thumbnail": {
+            "imageUrl": "https://example.com/image.jpg"
+          },
+          "buttons": [
+            {
+              "label": "공유하기",
+              "action": "share"
+            }
+          ]
+        }
+      }
+    ],
+    "quickReplies": [
+      {
+        "label": "아침",
+        "action": "message",
+        "messageText": "가좌캠퍼스 아람관 오늘 아침 메뉴"
+      },
+      {
+        "label": "점심",
+        "action": "message",
+        "messageText": "가좌캠퍼스 아람관 오늘 점심 메뉴"
+      }
+    ]
+  }
+}
 ```
 
 # 학사일정
