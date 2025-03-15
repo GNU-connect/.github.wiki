@@ -178,7 +178,7 @@ POST /api/spring/v2/cafeteria
 | **필드**   | **타입**  | **설명** | **필수 여부** |
 |-----------|----------|---------|------------|
 | `userRequest.user.id`  | String   | 사용자 ID | O |
-| `action.clientExtra.sys_campus_id` | Integer | 캠퍼스 ID (-1일 경우 캠퍼스 조회, 그 외의 경우 식당 조회) | X |
+| `action.clientExtra.sys_campus_id` | String | 캠퍼스 ID (-1일 경우 캠퍼스 조회, 그 외의 경우 식당 조회) | X |
 
 > Response 1: 학과 등록이 되어 있지 않거나 더보기 버튼을 눌렀을 경우 캠퍼스 조회
 
@@ -488,7 +488,7 @@ POST /api/node/clicker/get/campus
 POST /api/node/clicker/get/reading-room
 ```
 
-> Request
+> Request Body
 
 | **필드**   | **타입**  | **설명** | **필수 여부** |
 |-----------|----------|---------|------------|
@@ -554,10 +554,105 @@ POST /api/node/clicker/get/reading-room
 POST /api/node/clicker/get/reading-room-detail
 ```
 
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `action.clientExtra.readingRoomId` | String | 열람실 ID | X |
+
+> Response
+
+| **필드**           | **타입**  | **설명** |
+|------------------|--------|-------------------------------------|
+| `version`        | String | API 버전 (`"2.0"`) |
+| `template`       | Object | 응답 템플릿 객체 |
+| ├ `outputs`      | Array  | 출력 목록 |
+| │ ├ `simpleImage` | Object | 이미지 출력 객체 |
+| │ │ ├ `imageUrl`  | String | 이미지 URL (예: `"https://example.com/image.jpg"`) |
+| │ │ ├ `altText`   | String | 이미지 대체 텍스트 (`"열람실 좌석 사진"`) |
+| │ ├ `simpleText`  | Object | 텍스트 출력 객체 |
+| │ │ ├ `text`      | String | 텍스트 내용 (좌석 상태 및 사용 시간 안내) |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "simpleImage": {
+          "imageUrl": "https://example.com/image.jpg",
+          "altText": "열람실 좌석 사진"
+        }
+      },
+      {
+        "simpleText": {
+          "text": "🟩: 사용 가능\n🟪: 사용한 시간\n🟦: 남은 시간\n        \n기본 3시간(최대 4회 연장가능)"
+        }
+      }
+    ]
+  }
+}
+```
+
 # 유저
 ## 캠퍼스 조회
 ```
 POST /api/node/user/get/campus
+```
+
+> Response
+
+| **필드**       | **타입**  | **설명** |
+|--------------|--------|-------------------------------------|
+| `version`   | String | API 버전 (`"2.0"`) |
+| `template`  | Object | 응답 템플릿 객체 |
+| ├ `outputs` | Array  | 출력 목록 |
+| │ ├ `listCard` | Object | 리스트 카드 출력 객체 |
+| │ │ ├ `header` | Object | 리스트 카드 헤더 정보 |
+| │ │ │ ├ `title` | String | 리스트 제목 (`"캠퍼스 선택"`) |
+| │ │ ├ `items` | Array  | 캠퍼스 목록 |
+| │ │ │ ├ `title` | String | 캠퍼스 이름 (`"가좌캠퍼스"`, `"칠암(구.과기대)캠퍼스"`) |
+| │ │ │ ├ `imageUrl` | String | 캠퍼스 이미지 URL |
+| │ │ │ ├ `blockId` | String | 연결된 블록 ID (`"유저 단과대학 조회 블록 ID"`) |
+| │ │ │ ├ `extra` | Object | 추가 정보 객체 |
+| │ │ │ │ ├ `campusId` | Integer | 캠퍼스 ID (`1`, `2`) |
+| │ │ │ ├ `action` | String | 동작 타입 (`"block"`) |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "listCard": {
+          "header": {
+            "title": "캠퍼스 선택"
+          },
+          "items": [
+            {
+              "title": "가좌캠퍼스",
+              "imageUrl": "https://example.com/image1.jpg",
+              "blockId": "66cf226fa14fe55e3fc92498",
+              "extra": {
+                "campusId": 1
+              },
+              "action": "block"
+            },
+            {
+              "title": "칠암(구.과기대)캠퍼스",
+              "imageUrl": "https://example.com/image2.jpg",
+              "blockId": "66cf226fa14fe55e3fc92498",
+              "extra": {
+                "campusId": 2
+              },
+              "action": "block"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
 ```
 
 ## 단과대학 조회
@@ -565,9 +660,175 @@ POST /api/node/user/get/campus
 POST /api/node/user/get/college
 ```
 
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `action.clientExtra.campusId` | String | 캠퍼스 ID | O |
+| `action.clientExtra.page` | String | 페이지 번호 (기본값: `1`) | X |
+
+> Response
+
+| **필드**       | **타입**  | **설명** |
+|--------------|--------|-------------------------------------|
+| `version`   | String | API 버전 (`"2.0"`) |
+| `template`  | Object | 응답 템플릿 객체 |
+| ├ `outputs` | Array  | 출력 목록 |
+| │ ├ `listCard` | Object | 리스트 카드 출력 객체 |
+| │ │ ├ `header` | Object | 리스트 카드 헤더 정보 |
+| │ │ │ ├ `title` | String | 리스트 제목 (`"단과대학 선택"`) |
+| │ │ ├ `items` | Array  | 단과대학 목록 |
+| │ │ │ ├ `title` | String | 단과대학 이름 (`"IT공과대학"`, `"간호대학"`) |
+| │ │ │ ├ `imageUrl` | String | 단과대학 이미지 URL |
+| │ │ │ ├ `blockId` | String | 연결된 블록 ID (`"유저 학과 조회 블록 ID"`) |
+| │ │ │ ├ `extra` | Object | 추가 정보 객체 |
+| │ │ │ │ ├ `campusId` | Integer | 캠퍼스 ID (`1`) |
+| │ │ │ │ ├ `collegeId` | Integer | 단과대학 ID (`6`, `13`) |
+| │ │ │ ├ `action` | String | 동작 타입 (`"block"`) |
+| ├ `quickReplies` | Array  | 빠른 응답 버튼 목록 |
+| │ ├ `label` | String | 버튼 텍스트 (`"다음"`) |
+| │ ├ `action` | String | 버튼 동작 (`"block"`) |
+| │ ├ `blockId` | String | 연결된 블록 ID (`"유저 단과대학 조회 블록 ID"`) |
+| │ ├ `extra` | Object | 추가 정보 객체 |
+| │ │ ├ `campusId` | Integer | 캠퍼스 ID (`1`) |
+| │ │ ├ `page` | Integer | 페이지 번호 (`2`) |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "listCard": {
+          "header": {
+            "title": "단과대학 선택"
+          },
+          "items": [
+            {
+              "title": "IT공과대학",
+              "imageUrl": "https://example.com/image1.jpg",
+              "blockId": "66d05728e5715f75b2552b2c",
+              "extra": {
+                "campusId": 1,
+                "collegeId": 6
+              },
+              "action": "block"
+            },
+            {
+              "title": "간호대학",
+              "imageUrl": "https://example.com/image1.jpg",
+              "blockId": "66d05728e5715f75b2552b2c",
+              "extra": {
+                "campusId": 1,
+                "collegeId": 13
+              },
+              "action": "block"
+            }
+          ]
+        }
+      }
+    ],
+    "quickReplies": [
+      {
+        "label": "다음",
+        "action": "block",
+        "blockId": "66cf226fa14fe55e3fc92498",
+        "extra": {
+          "campusId": 1,
+          "page": 2
+        }
+      }
+    ]
+  }
+}
+```
+
 ## 학과 조회
 ```
 POST /api/node/user/get/department
+```
+
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `action.clientExtra.campusId` | String | 캠퍼스 ID | O |
+| `action.clientExtra.collegeId` | String | 단과대학 ID | O |
+| `action.clientExtra.page` | String | 페이지 번호 (기본값: `1`) | X |
+
+> Response
+
+| **필드**        | **타입**  | **설명** |
+|---------------|--------|--------------------------------|
+| `version`    | String | API 버전 (`"2.0"`) |
+| `template`   | Object | 응답 템플릿 객체 |
+| ├ `outputs`  | Array  | 출력 목록 |
+| │ ├ `listCard` | Object | 리스트 카드 출력 객체 |
+| │ │ ├ `header` | Object | 리스트 카드 헤더 정보 |
+| │ │ │ ├ `title` | String | 리스트 제목 (`"학과 선택"`) |
+| │ │ ├ `items` | Array  | 학과 목록 |
+| │ │ │ ├ `title` | String | 학과 이름 (`"AI정보공학과"`, `"메카트로닉스공학부"`) |
+| │ │ │ ├ `blockId` | String | 연결된 블록 ID (`"유저 학과 등록 및 수정 블록 ID"`) |
+| │ │ │ ├ `extra` | Object | 추가 정보 객체 |
+| │ │ │ │ ├ `campusId` | Integer | 캠퍼스 ID (`1`) |
+| │ │ │ │ ├ `departmentId` | Integer | 학과 ID (`59`, `50`) |
+| │ │ │ ├ `action` | String | 동작 타입 (`"block"`) |
+| ├ `quickReplies` | Array  | 빠른 응답 버튼 목록 |
+| │ ├ `label` | String | 버튼 텍스트 (`"다음"`) |
+| │ ├ `action` | String | 버튼 동작 (`"block"`) |
+| │ ├ `blockId` | String | 연결된 블록 ID (`"유저 학과 조회 블록 ID"`) |
+| │ ├ `extra` | Object | 추가 정보 객체 |
+| │ │ ├ `campusId` | Integer | 캠퍼스 ID (`1`) |
+| │ │ ├ `collegeId` | Integer | 단과대학 ID (`6`) |
+| │ │ ├ `page` | Integer | 페이지 번호 (`2`) |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "listCard": {
+          "header": {
+            "title": "학과 선택"
+          },
+          "items": [
+            {
+              "title": "AI정보공학과",
+              "blockId": "66d13b9fa14fe55e3fc99f7c",
+              "extra": {
+                "campusId": 1,
+                "departmentId": 59
+              },
+              "action": "block"
+            },
+            {
+              "title": "메카트로닉스공학부",
+              "blockId": "66d13b9fa14fe55e3fc99f7c",
+              "extra": {
+                "campusId": 1,
+                "departmentId": 50
+              },
+              "action": "block"
+            }
+          ]
+        }
+      }
+    ],
+    "quickReplies": [
+      {
+        "label": "다음",
+        "action": "block",
+        "blockId": "66d05728e5715f75b2552b2c",
+        "extra": {
+          "campusId": 1,
+          "collegeId": 6,
+          "page": 2
+        }
+      }
+    ]
+  }
+}
 ```
 
 ## 학과 등록 및 수정
@@ -575,7 +836,57 @@ POST /api/node/user/get/department
 POST /api/node/user/update/department
 ```
 
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `userRequest.user.id`  | String   | 사용자 ID | O |
+
 ## 프로필 조회
 ```
 POST /api/node/user/get/profile
+```
+
+> Request Body
+
+| **필드**   | **타입**  | **설명** | **필수 여부** |
+|-----------|----------|---------|------------|
+| `userRequest.user.id`  | String   | 사용자 ID | O |
+
+> Response
+
+| **필드**           | **타입**  | **설명** |
+|------------------|--------|-------------------------------------|
+| `version`        | String | API 버전 (`"2.0"`) |
+| `template`       | Object | 응답 템플릿 객체 |
+| ├ `outputs`      | Array  | 출력 목록 |
+| │ ├ `textCard`   | Object | 텍스트 카드 출력 객체 |
+| │ │ ├ `title`    | String | 카드 제목 (`"내 정보"`) |
+| │ │ ├ `description` | String | 사용자 정보 (`ID`, `캠퍼스`, `전공`, `부전공` 등) |
+| │ │ ├ `buttons`  | Array  | 버튼 목록 |
+| │ │ │ ├ `label`  | String | 버튼 텍스트 (`"캠퍼스 및 학과 변경"`) |
+| │ │ │ ├ `action` | String | 버튼 동작 (`"block"`) |
+| │ │ │ ├ `blockId` | String | 연결된 블록 ID (`"유저 캠퍼스 및 학과 변경 블록 ID"`) |
+
+```json
+{
+  "version": "2.0",
+  "template": {
+    "outputs": [
+      {
+        "textCard": {
+          "title": "내 정보",
+          "description": "[ID]\test123\n\n[캠퍼스]\n미등록\n\n[전공]\n미등록\n\n[부전공]\n미지원",
+          "buttons": [
+            {
+              "label": "캠퍼스 및 학과 변경",
+              "action": "block",
+              "blockId": "66cf0c8ae5715f75b254dfea"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
 ```
