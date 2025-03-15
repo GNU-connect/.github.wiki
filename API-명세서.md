@@ -9,20 +9,20 @@ POST /api/spring/v2/main-notice
 |------------------|----------|---------|
 | `version`        | String   | API 버전 (`"2.0"`) |
 | `template`       | Object   | 응답 템플릿 객체 |
-| ├ `outputs`      | Array    | 출력 목록 (1개 이상의 응답 포함) |
+| ├ `outputs`      | Array    | 출력 목록 |
 | │ ├ `carousel`   | Object   | `carousel` 타입 응답 |
 | │ │ ├ `type`     | String   | `"listCard"` (리스트 카드) |
 | │ │ ├ `items`    | Array    | 리스트 카드 항목 목록 |
 | │ │ │ ├ `header` | Object   | 리스트 카드의 헤더 |
-| │ │ │ │ ├ `title` | String  | 리스트 제목 (예: `"기관"`) |
+| │ │ │ │ ├ `title` | String  | 공지사항 카테고리 제목 |
 | │ │ │ ├ `items`  | Array    | 리스트 내 항목들 |
-| │ │ │ │ ├ `title` | String  | 항목 제목 |
-| │ │ │ │ ├ `description` | String | 항목 설명 (예: 날짜) |
-| │ │ │ │ ├ `link.web` | String | 항목 웹 링크 |
+| │ │ │ │ ├ `title` | String  | 공지사항 게시글 제목 |
+| │ │ │ │ ├ `description` | String | 공지사항 게시글 등록 날짜 |
+| │ │ │ │ ├ `link.web` | String | 공지사항 게시글 URL |
 | │ │ │ ├ `buttons` | Array | 리스트 카드 하단 버튼 목록 |
 | │ │ │ │ ├ `label` | String | 버튼 텍스트 |
 | │ │ │ │ ├ `action` | String | `"webLink"` (웹 링크) |
-| │ │ │ │ ├ `webLinkUrl` | String | 버튼 클릭 시 이동할 URL |
+| │ │ │ │ ├ `webLinkUrl` | String | 공지사항 게시판 URL |
 
 ```
 {
