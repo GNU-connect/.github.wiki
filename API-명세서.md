@@ -172,7 +172,7 @@ POST /api/spring/v2/cafeteria
 | **필드**   | **타입**  | **설명** | **필수 여부** |
 |-----------|----------|---------|------------|
 | `userRequest.user.id`  | String   | 사용자 ID | O |
-| `action.clientExtra.sys_campus_id` | String | 캠퍼스 ID (-1일 경우 캠퍼스 조회, 그 외의 경우 식당 조회) | X |
+| `action.clientExtra.campusId` | String | 캠퍼스 ID (-1일 경우 캠퍼스 조회, 그 외의 경우 식당 조회) | X |
 
 > Response 1: 학과 등록이 되어 있지 않거나 더보기 버튼을 눌렀을 경우 캠퍼스 조회
 
@@ -189,7 +189,7 @@ POST /api/spring/v2/cafeteria
 | │ │ │ ├ `imageUrl` | String | 캠퍼스 이미지 URL |
 | │ │ │ ├ `blockId` | String | 이동할 블록 ID (`"캠퍼스 및 식당 조회"`) |
 | │ │ │ ├ `extra`  | Object   | 추가 데이터 (캠퍼스 ID 포함) |
-| │ │ │ │ ├ `sys_campus_id` | Integer | 캠퍼스 고유 ID |
+| │ │ │ │ ├ `campusId` | Integer | 캠퍼스 고유 ID |
 | │ │ │ ├ `action` | String  | 버튼 액션 타입 (`"block"`, 블록 이동) |
 
 ```json
@@ -207,14 +207,14 @@ POST /api/spring/v2/cafeteria
               "title": "가좌캠퍼스",
               "imageUrl": "https://example.com/image1.jpg",
               "blockId": "66067167cdd882158c759fc2",
-              "extra": { "sys_campus_id": 1 },
+              "extra": { "campusId": 1 },
               "action": "block"
             },
             {
               "title": "칠암(구.과기대)캠퍼스",
               "imageUrl": "https://example.com/image2.jpg",
               "blockId": "66067167cdd882158c759fc2",
-              "extra": { "sys_campus_id": 2 },
+              "extra": { "campusId": 2 },
               "action": "block"
             }
           ]
@@ -279,7 +279,7 @@ POST /api/spring/v2/cafeteria
               "action": "block",
               "blockId": "66067167cdd882158c759fc2",
               "extra": {
-                "sys_campus_id": -1
+                "campusId": -1
               }
             }
           ]
